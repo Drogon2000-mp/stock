@@ -20,10 +20,10 @@ export const processExchange = async (req, res) => {
   }
 
   const oldVariant = oldProd.variants.find(
-    (v) => v.size === oldProduct.size && (!oldProduct.color || v.color === oldProduct.color)
+    (v) => v.size === oldProduct.size && (v.color || null) === (oldProduct.color || null)
   );
   const newVariant = newProd.variants.find(
-    (v) => v.size === newProduct.size && (!newProduct.color || v.color === newProduct.color)
+    (v) => v.size === newProduct.size && (v.color || null) === (newProduct.color || null)
   );
 
   if (!oldVariant || !newVariant) {
@@ -31,22 +31,24 @@ export const processExchange = async (req, res) => {
   }
 
   // Check if new product has enough stock
-  if (newVariant.quantity < newProduct.quantity) {
+  if (newVariant.currentStock < newProduct.quantity) {
     return res.status(400).json({
-      message: `Insufficient stock for ${newProd.name} ${newProduct.size}. Available: ${newVariant.quantity}`,
+      message: `Insufficient stock for ${newProd.name} ${newProduct.size}. Available: ${newVariant.currentStock}`,
     });
   }
 
   // Process exchange:
   // 1. Add old product back to inventory (customer returns it)
-  oldVariant.quantity += Number(oldProduct.quantity);
-  const oldBeforeQty = oldVariant.quantity - Number(oldProduct.quantity);
-  const oldAfterQty = oldVariant.quantity;
+  const oldBeforeQty = oldVariant.currentStock;
+  oldVariant.currentStock += Number(oldProduct.quantity);
+  oldVariant.totalAdded += Number(oldProduct.quantity);
+  const oldAfterQty = oldVariant.currentStock;
 
   // 2. Remove new product from inventory (customer receives it)
-  newVariant.quantity -= Number(newProduct.quantity);
-  const newBeforeQty = newVariant.quantity + Number(newProduct.quantity);
-  const newAfterQty = newVariant.quantity;
+  const newBeforeQty = newVariant.currentStock;
+  newVariant.currentStock -= Number(newProduct.quantity);
+  newVariant.totalSold += Number(newProduct.quantity);
+  const newAfterQty = newVariant.currentStock;
 
   await oldProd.save();
   await newProd.save();
@@ -70,8 +72,6 @@ export const processExchange = async (req, res) => {
     invoiceNumber,
     exchangedFrom: newProd._id,
     exchangedFromDetails: newProductDetails,
-    unitPrice: oldProd.price,
-    totalValue: oldProd.price * Number(oldProduct.quantity),
     reason: reason || `Exchanged from ${newProductDetails}`,
     remarks: `Customer returned - Exchanged for ${newProductDetails}`,
   });
@@ -91,8 +91,6 @@ export const processExchange = async (req, res) => {
     invoiceNumber,
     exchangedFrom: oldProd._id,
     exchangedFromDetails: oldProductDetails,
-    unitPrice: newProd.price,
-    totalValue: newProd.price * Number(newProduct.quantity),
     reason: reason || `Exchanged to ${oldProductDetails}`,
     remarks: `Customer received - Exchanged from ${oldProductDetails}`,
   });

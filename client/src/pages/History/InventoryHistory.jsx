@@ -63,8 +63,6 @@ const InventoryHistory = () => {
                 <th className="p-4 font-medium text-right">Before</th>
                 <th className="p-4 font-medium text-right">Change</th>
                 <th className="p-4 font-medium text-right">After</th>
-                <th className="p-4 font-medium text-right">Unit Price</th>
-                <th className="p-4 font-medium text-right">Total Value</th>
                 <th className="p-4 font-medium">Reference</th>
                 <th className="p-4 font-medium">Details</th>
               </tr>
@@ -94,12 +92,6 @@ const InventoryHistory = () => {
                     {r.changedQuantity}
                   </td>
                   <td className="p-4 text-right font-mono font-semibold">{r.afterQuantity}</td>
-                  <td className="p-4 text-right font-mono text-xs">
-                    {r.unitPrice ? `₹${r.unitPrice.toFixed(2)}` : "—"}
-                  </td>
-                  <td className="p-4 text-right font-mono text-xs">
-                    {r.totalValue ? `₹${r.totalValue.toFixed(2)}` : "—"}
-                  </td>
                   <td className="p-4">
                     <div className="text-xs">
                       {r.invoiceNumber && <div className="font-medium">{r.invoiceNumber}</div>}
@@ -129,7 +121,7 @@ const InventoryHistory = () => {
               ))}
               {records.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="p-8 text-center text-sm text-ink-600 dark:text-chalk-200/50">
+                  <td colSpan={8} className="p-8 text-center text-sm text-ink-600 dark:text-chalk-200/50">
                     No movements match this filter.
                   </td>
                 </tr>

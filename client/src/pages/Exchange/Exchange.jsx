@@ -25,9 +25,6 @@ const Exchange = () => {
   const [newColor, setNewColor] = useState("");
   const [newQuantity, setNewQuantity] = useState(1);
 
-  const [invoiceNumber, setInvoiceNumber] = useState("");
-  const [reason, setReason] = useState("");
-
   // Available variants for selected products
   const [oldVariants, setOldVariants] = useState([]);
   const [newVariants, setNewVariants] = useState([]);
@@ -73,28 +70,23 @@ const Exchange = () => {
       return;
     }
 
-    if (!invoiceNumber) {
-      toast.error("Please provide the original invoice number");
-      return;
-    }
-
     setLoading(true);
     try {
       await api.post("/exchanges", {
         oldProduct: {
           productId: oldProduct,
           size: oldSize,
-          color: oldColor,
+          color: oldColor || null,
           quantity: Number(oldQuantity),
         },
         newProduct: {
           productId: newProduct,
           size: newSize,
-          color: newColor,
+          color: newColor || null,
           quantity: Number(newQuantity),
         },
-        invoiceNumber,
-        reason,
+        invoiceNumber: `EX-${Date.now()}`, // Auto-generate exchange reference
+        reason: "Product exchange",
       });
 
       toast.success("Exchange processed successfully");
@@ -106,15 +98,12 @@ const Exchange = () => {
     }
   };
 
-  const selectedOldProduct = products.find((p) => p._id === oldProduct);
-  const selectedNewProduct = products.find((p) => p._id === newProduct);
-
   return (
     <div className="space-y-5">
       <div>
         <h1 className="font-display text-2xl">Exchange Product</h1>
         <p className="text-sm text-ink-600 dark:text-chalk-200/60">
-          Process customer exchange requests - return old product and issue new product
+          Process customer exchange - return old product and issue new product
         </p>
       </div>
 
@@ -122,7 +111,7 @@ const Exchange = () => {
         {/* Customer Returns (Old Product) */}
         <Card>
           <div className="p-5 border-b border-chalk-200 dark:border-ink-700">
-            <h2 className="font-semibold">Customer Returns (Old Product)</h2>
+            <h2 className="font-semibold">Customer Returns</h2>
             <p className="text-xs text-ink-600 dark:text-chalk-200/50 mt-1">
               Product being returned by the customer
             </p>
@@ -193,7 +182,7 @@ const Exchange = () => {
         {/* Customer Receives (New Product) */}
         <Card>
           <div className="p-5 border-b border-chalk-200 dark:border-ink-700">
-            <h2 className="font-semibold">Customer Receives (New Product)</h2>
+            <h2 className="font-semibold">Customer Receives</h2>
             <p className="text-xs text-ink-600 dark:text-chalk-200/50 mt-1">
               New product being issued to the customer
             </p>
@@ -258,36 +247,6 @@ const Exchange = () => {
                 </div>
               </>
             )}
-          </div>
-        </Card>
-
-        {/* Exchange Details */}
-        <Card>
-          <div className="p-5 border-b border-chalk-200 dark:border-ink-700">
-            <h2 className="font-semibold">Exchange Details</h2>
-          </div>
-          <div className="p-5 space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-1.5">Original Invoice Number *</label>
-              <input
-                type="text"
-                value={invoiceNumber}
-                onChange={(e) => setInvoiceNumber(e.target.value)}
-                className={inputCls}
-                placeholder="INV-001"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1.5">Reason for Exchange</label>
-              <textarea
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                className={inputCls}
-                rows="3"
-                placeholder="Size issue, defect, customer preference, etc."
-              />
-            </div>
           </div>
         </Card>
 
